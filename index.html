@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://img.youtube.com; frame-src https://www.youtube.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' https://www.youtube.com;">
+
+    <!-- web font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <title>lulliecat musics</title>
+    <meta name="description" content="lulliecat musicsでは作者の好きな音楽をご紹介します。">
+    <link rel="canonical" href="https://osawa-naotaka.github.io/musics-ts/">
+
+    <!-- Open Graph (X, Facebook, LINE, Discord, Slack など) -->
+    <meta property="og:title" content="lulliecat musics">
+    <meta property="og:description" content="lulliecat musicsでは作者の好きな音楽をご紹介します。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://osawa-naotaka.github.io/musics-ts/">
+    <meta property="og:image" content="https://osawa-naotaka.github.io/musics-ts/ogp.png">
+    <meta property="og:image:alt" content="lulliecat musics のサイト名と、ヒーロー画像">
+    <meta property="og:site_name" content="lulliecat musics">
+    <meta property="og:locale" content="ja_JP">
+
+    <!-- X(旧Twitter)向けの追加の設定 -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@lulliecat">
+
+    <!-- stylesheet -->
+    <link rel="stylesheet" href="./style.css">
+
+    <!-- script -->
+    <script src="https://www.youtube.com/iframe_api" defer></script>
+    <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+
+    <div class="hero">
+        <img src="./robbie-noble-hSygsHzG9ok-unsplash-resized.jpg" alt="">
+        <img src="./haley-powers-rjhvXX7JBPc-unsplash-resized.jpg" alt="">
+        <img src="./michael-dobrinski-JxufJsFmvW0-unsplash-resized.jpg" alt="">
+        <img src="./joshua-fuller-ta7rN3NcWyM-unsplash-resized.jpg" alt="">
+        <div class="site-name-1">lulliecat</div>
+        <div class="site-name-2">musics.</div>
+    </div>
+
+    <header class="page-header">
+        <h1>lulliecat <em>m</em>usics</h1>
+        <nav class="navigation">
+            <ul>
+                <li><a href="#top">home</a></li>
+                <li><a href="#music-videos">music videos</a></li>
+                <li><a href="#playlists">playlists</a></li>
+                <li><a href="#about-me">about me</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="music-videos" id="music-videos">
+            <header>
+                <h2>music videos.</h2>
+            </header>
+
+            <div class="selector">
+                <fieldset class="music-filters">
+                    <legend>フィルター</legend>
+                </fieldset>
+
+                <div class="sort">
+                    <fieldset class="kind">
+                        <legend>ソート種別</legend>
+                    </fieldset>
+
+                    <fieldset class="dir">
+                        <legend>順序</legend>
+                    </fieldset>
+
+                    <fieldset class="search">
+                        <legend>検索</legend>
+                        <input type="text" name="search" id="search">
+                    </fieldset>
+                </div>
+            </div>
+
+            <ul class="card-container">
+            </ul>
+        </section>
+
+        <section class="playlists" id="playlists">
+            <header>
+                <h2>playlists.</h2>
+            </header>
+
+            <ul class="playlist-container">
+            </ul>
+        </section>
+
+        <div id="player" class="player" popover>
+            <div id="yt-iframe"></div>
+            <div class="sidebar">
+                <button type="button" class="player-close" autofocus popovertarget="player" popovertargetaction="hide">close</button>
+                <ul class="playlist"></ul>
+            </div>
+        </div>
+    </main>
+
+
+    <aside>
+        <section id="about-me" class="about-me">
+            <header>
+                <h2>about me.</h2>
+            </header>
+            <p>
+                lulliecatのproducerです。
+                好きな音楽のジャンルはヘヴィメタルとアニソンです。
+                中学生の頃からヘヴィメタルを聞き始めました。
+                なんかやばい音楽が聴きたい、と思い立ち、当時買っていたFM放送番組表雑誌のFM Stationに載っていた全身タトゥーの完全にやばいミュージシャン(<em>Skid Row</em>でした)を目の当たりにして、CDを買わざるを得ませんでした。<cite>Slave to the Grind</cite>ですね。
+                他には<em>Judas Priest</em>の<cite>Painkiller</cite>を買い、最初はこれらの攻撃的な音が衝撃的で一気に好きになりました。
+            </p>
+            <p>
+                その後、どうやらスラッシュメタルというジャンルが凄いらしい、と当時の同級生との会話で聞き、<em>Metallica</em>の<cite>Master of Puppets</cite>を買って盛り上がりまくっていました。
+                友だちは<cite>Ride the Lightning</cite>を買っていました。
+                どちらも名作ですね。
+            </p>
+            <p>
+                そのうち、正直記憶はおぼろげなのですが、なんだかジャーマンメタルと呼ばれるものが良いらしい、と聞いてそちらの方も聞こうとしました。
+                それで、真っ先に手に入れたのが<em>Helloween</em>の<cite>Chameleon</cite>で、正直これがイマイチで（笑）、ジャーマンメタル熱も最初は冷めようとしていました。
+                ですが、当時放送していたヘヴィメタルのTV番組に<em>Gamma Ray</em>が出演し、その音が結構よくて（何か忘れましたがPVも流していました、Insanity and GeniusとOne with the Worldだったような...）、再びチェックしてみる気になり、そしてかなりはまりました。
+                <cite>Insanity and Genius</cite>の頃です。
+            </p>
+            <p>
+                当時は、Victorからpure metal samplerというオムニバスアルバムが出始めた頃で、それで様々なバンドの音をつまみ食いしてCDを買う参考にできたのも大きかったです。
+                何買ったかな、色々買った気がするな。
+                Helloweenもめでたく<cite>守護神伝I, II</cite>(何故かこれだけ邦題で書く人です)を手に入れてすごくはまりましたし、<em>Blind Guardian</em>の<cite>Somewhere Far Beyond</cite>も買って、もうこれが本当にすごくすごくて、今でも聞いています。
+                本当に凄いよ。おすすめだよ。
+            </p>
+            <p>
+                その他に大きかったのは、これもオムニバスアルバムなのですが、EaracheのEarpluggedというアルバムがこれまた凄くて。
+                いわゆるデス・ドゥーム系のアルバムだったのですが、その音楽性も衝撃的な上に、かの<em>Carcass</em>の<cite>Heartwork</cite>からの楽曲や、<em>Cathedral</em>の<cite>The Ethereal Mirror</cite>からの楽曲とか、それはもう完全なる名作が収録されまくっていて本当に虜になりました。
+            </p>
+            <p>
+                すっかりヘヴィメタル趣味がついて、キャプテン和田誠さんのラジオとか聞いて完全に信者になっていました。
+                <em>Angra</em>がデビューして<cite>Angel's Cry</cite>をちょうど発売する頃で、ラジオで聞いたCarry Onはテープに録音して何回聞いたかわかりませんね。プログメタルに初めて触れたのもこの頃です。
+                同じくキャプテン和田誠さんのラジオで<em>Psychotic Waltz</em>の<cite>Into the Everflow</cite>の中からHanging on a Stringを聞き、これもメロディアスで凄く気に入って、買ってみたらまさかのプログレッシブ具合で、とくに偏った音楽が好きだったぼくにとっては大切な一枚になりました。
+            </p>
+            <p>
+                こんな感じで、ぼくの音楽の趣味は大体1990年代前半に形成されました。懐かしいな。
+                正直、記憶は曖昧なので実際に聞いた順番は前後していると思います。
+                ですが、これらのバンドがぼくに衝撃を与えたのは本当に大きかったですね。
+                1992年近辺、本当に凄かったな...ぼくの音楽人生を決めたといっても過言ではありません。
+                もうぼくもいい歳ですが、いまだにSomewhere Far Beyondとか聞いてるもんな...最高の趣味だぜ...
+            </p>
+            <p>
+                アニソンについては、機会があればまた！
+                アニソンは本格的には1990年代後半から聞き始めましたが、これもまた良いものですね。
+            </p>
+            <p>
+                最後にひとつだけ。さユりさんの音楽にはすごく助けられました。ありがとう、またね。
+            </p>
+        </section>
+    </aside>
+
+    <footer class="page-footer">
+        © 2026 lulliecat
+    </footer>
+</body>
+</html>
