@@ -379,7 +379,12 @@ export function buildPlayer(state: State, broker: EventBroker<SiteEvent>): Build
         const song = findSong(packet.id);
 
         // クリックすると、この曲を最初から再生し直す
-        const singleButton = h("button", { type: "button", className: "song-name" }, h("div", {}, song.name), h("div", {}, song.artist));
+        const singleButton = h(
+            "button",
+            { type: "button", className: "song-name" },
+            h("div", {}, song.name),
+            h("div", {}, song.artist),
+        );
         singleButton.addEventListener("click", () => play(packet.id));
 
         playlistView.appendChild(h("li", {}, singleButton));

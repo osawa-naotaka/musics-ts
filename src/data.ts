@@ -57,7 +57,7 @@ const songList = [
         name: "来世で会おう",
         artist: "さユり",
         genres: ["pop", "anime", "recommended"],
-        comment: "Keyの新作ゲームのED曲です、と言っても通じそうかも？サビがエモすぎて号泣します。"
+        comment: "Keyの新作ゲームのED曲です、と言っても通じそうかも？サビがエモすぎて号泣します。",
     },
     {
         id: "M1ajQuujwKk",
@@ -88,7 +88,7 @@ const songList = [
         name: "エイトビート・バーサーカー",
         artist: "岸田教団＆THE明星ロケッツ",
         genres: ["anime", "rock", "recommended"],
-        comment: "岸田教団はわりと好き嫌いがあるんだけど、これは完全にヒット。PVもかわいくて良い。"
+        comment: "岸田教団はわりと好き嫌いがあるんだけど、これは完全にヒット。PVもかわいくて良い。",
     },
     {
         id: "trrEWoMWSQg",
@@ -157,7 +157,8 @@ const songList = [
         artist: "Bad Religion",
         thumbnail: "hqdefault",
         genres: ["melodic-hardcore", "recommended"],
-        comment: "ちょっと全盛期よりはまったり気味なんだけど、それでも彼らなりのうらぶれたメロディが強烈でとても良い。メロコアはあんま聞かないんだけど、彼らは特別かな。"
+        comment:
+            "ちょっと全盛期よりはまったり気味なんだけど、それでも彼らなりのうらぶれたメロディが強烈でとても良い。メロコアはあんま聞かないんだけど、彼らは特別かな。",
     },
     {
         id: "n7-YIZhwvKI",
@@ -206,7 +207,8 @@ const songList = [
         name: "UNDEAD",
         artist: "YOASOBI",
         genres: ["pop", "anime", "recommended"],
-        comment: "YOASOBIはよく知らなかったりするんだけど、この曲は本当に大好きになりました。英語版と両方好きかも。シャフト的なPVも良いよね。アンデット！",
+        comment:
+            "YOASOBIはよく知らなかったりするんだけど、この曲は本当に大好きになりました。英語版と両方好きかも。シャフト的なPVも良いよね。アンデット！",
     },
     {
         id: "tEelcVZ4Q7Y",
