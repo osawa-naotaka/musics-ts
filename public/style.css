@@ -229,17 +229,54 @@ section > header > h2::first-letter {
 }
 
 /* サムネイルのボタン */
-.card figure > button {
+.card figure > .thumbnail {
     display: block;
     width: 100%;
     background: none;
     cursor: pointer;
 }
 /* キーボードで選んでいるサムネイルに、外枠を付ける */
-.card figure > button:focus-visible {
+.card figure > .thumbnail:focus-visible {
     outline: 3px solid var(--accent-color);
     outline-offset: 4px;
     border-radius: 8px;
+}
+
+.card figure > figcaption {
+    display: inline;
+}
+
+/* favorite */
+.favorite {
+    display: inline;
+    margin-inline-end: 1rem;
+}
+.favorite > label > span::before {
+    content: '♡';
+    display: inline;
+    font-weight: bold;
+    cursor: pointer;
+}
+.favorite > label:has(input:checked) > span::before {
+    content: '♥';
+    color: var(--accent-color);
+}
+
+/* add playlist */
+.card .add-playlist {
+    display: inline;
+    margin-inline-end: 1rem;
+    cursor: pointer;
+}
+
+
+/* comment */
+.card .comment {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-clamp: 2;
 }
 
 /* selector */
@@ -250,6 +287,7 @@ section > header > h2::first-letter {
 }
 .sort {
     display: flex;
+    flex-wrap: wrap;
     column-gap: 3rem;
 }
 .music-filters, .kind, .dir, .search {
@@ -294,22 +332,7 @@ section > header > h2::first-letter {
     outline-offset: 2px;
 }
 
-/* favorite */
-.favorite {
-    display: inline;
-    margin-inline-end: 1rem;
-}
-.favorite > label > span::before {
-    content: '♡';
-    display: inline;
-    font-weight: bold;
-    cursor: pointer;
-}
-.favorite > label:has(input:checked) > span::before {
-    content: '♥';
-    color: var(--accent-color);
-}
-
+/* search input */
 .search > input {
     display: block;
     padding: 0.2rem 1rem;
@@ -348,7 +371,7 @@ section > header > h2::first-letter {
 .player > .sidebar {
     padding: 1rem;
 }
-.player > .sidebar > .playlist button {
+.player > .sidebar > .playlist .song-name {
     display: block;
     width: 100%;
     padding: 1rem;
@@ -358,16 +381,41 @@ section > header > h2::first-letter {
     color: var(--background-color);
     cursor: pointer;
 }
+.player > .sidebar > .playlist .column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 0.5rem;
+    padding: 0.5rem;
+}
+.player > .sidebar > .playlist .column > button {
+    padding: 0.5rem;
+    background: none;
+    text-align: right;
+    color: var(--background-color);
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid;
+}
+.player > .sidebar > .playlist .column > button:hover {
+    color: var(--main-color);
+    background-color: var(--background-color-header);
+}
 .player > .sidebar > .playlist div + div {
     margin-block-start: 1rem;
 }
-.player > .sidebar > .playlist button:hover {
+.player > .sidebar > .playlist .song-name:hover {
     color: var(--main-color);
     background-color: var(--background-color-header);
 }
 .player > .sidebar > .playlist li + li {
     border-block-start: 2px solid var(--background-color);
 }
+.player > .sidebar > .playlist > li .row {
+    display: flex;
+    gap: 1rem;
+}
+
 .player-close {
     border: 1px solid var(--background-color);
     border-radius: 4px;

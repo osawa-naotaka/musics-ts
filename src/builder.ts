@@ -36,8 +36,8 @@ function createMusicCard(song: Song, opt: CreateMusicCardOpt): HTMLLIElement {
         src: `https://img.youtube.com/vi/${song.id}/${song.thumbnail ?? "sddefault"}.jpg`,
         alt: `${song.name}の動画を再生`,
     });
-    const button = h("button", { type: "button" }, img);
-    button.addEventListener("click", () => opt.broker.publish("play_single", { id: song.id }));
+    const thumbnail = h("button", { type: "button", className: "thumbnail" }, img);
+    thumbnail.addEventListener("click", () => opt.broker.publish("play_single", { id: song.id }));
 
     const checkbox = h("input", { className: "favorite", type: "checkbox", checked: opt.favorite.has(song.id) });
     checkbox.addEventListener("change", () => {
@@ -54,11 +54,20 @@ function createMusicCard(song: Song, opt: CreateMusicCardOpt): HTMLLIElement {
         h("label", {}, checkbox, h("span")),
     );
 
+    const addPlaylist = h("button", { className: "add-playlist" }, "＋");
+    addPlaylist.addEventListener("click", () => {
+        opt.broker.publish("add_to_playlist", { id: song.id });
+        opt.broker.publish("update_playlist", null);
+    });
+
     const songName = h("span", { className: "song" }, song.name);
     const artist = h("span", { className: "artist" }, song.artist);
 
-    const figcaption = h("figcaption", {}, fav, songName, artist);
-    const li = h("li", { className: "card" }, h("figure", {}, button, figcaption));
+    const figcaption = h("figcaption", {}, songName, artist);
+
+    const comment = h("div", { className: "comment" }, song.comment ?? "");
+
+    const li = h("li", { className: "card" }, h("figure", {}, thumbnail, fav, addPlaylist, figcaption), comment);
 
     return li;
 }
@@ -75,10 +84,30 @@ function createPlaylistCard(playlistId: PlaylistId, opt: CreatePlaylistCardOpt):
         src: `https://img.youtube.com/vi/${firstSong.id}/${firstSong.thumbnail ?? "sddefault"}.jpg`,
         alt: `プレイリスト ${playlist.name}`,
     });
-    const button = h("button", { type: "button" }, img);
+    const button = h("button", { type: "button", className: "thumbnail" }, img);
     button.addEventListener("click", () => opt.broker.publish("play_playlist", { playlistId }));
 
     const figcaption = h("figcaption", {}, playlist.name);
+    const li = h("li", { className: "card" }, h("figure", {}, button, figcaption));
+
+    return li;
+}
+
+function createUserPlaylistCard(playlist: Id[], opt: CreatePlaylistCardOpt): HTMLLIElement | null {
+    if (playlist.length === 0) {
+        return null;
+    }
+
+    const firstSong = findSong(playlist[0]);
+
+    const img = h("img", {
+        src: `https://img.youtube.com/vi/${playlist[0]}/${firstSong.thumbnail ?? "sddefault"}.jpg`,
+        alt: `ユーザープレイリスト`,
+    });
+    const button = h("button", { type: "button", className: "thumbnail" }, img);
+    button.addEventListener("click", () => opt.broker.publish("play_userplaylist", null));
+
+    const figcaption = h("figcaption", {}, "ユーザープレイリスト");
     const li = h("li", { className: "card" }, h("figure", {}, button, figcaption));
 
     return li;
@@ -135,10 +164,39 @@ function createSelectedMusicCards(songs: readonly Song[], opt: SetMusicCardsOpt)
 function createPlaylistItem(index: number, id: Id, broker: EventBroker<SiteEvent>): HTMLLIElement {
     const song = findSong(id);
 
-    const button = h("button", {}, h("div", {}, song.name), h("div", {}, song.artist));
+    const button = h(
+        "button",
+        { type: "button", className: "song-name" },
+        h("div", {}, song.name),
+        h("div", {}, song.artist),
+    );
     button.addEventListener("click", () => broker.publish("play_index", { index }));
 
     return h("li", {}, button);
+}
+
+function createUserPlaylistItem(index: number, id: Id, broker: EventBroker<SiteEvent>): HTMLLIElement {
+    const song = findSong(id);
+
+    const playButton = h(
+        "button",
+        { type: "button", className: "song-name" },
+        h("div", {}, song.name),
+        h("div", {}, song.artist),
+    );
+    playButton.addEventListener("click", () => broker.publish("play_index", { index }));
+
+    const upButton = h("button", { type: "button" }, "↑");
+    upButton.addEventListener("click", () => broker.publish("move_up_in_playlist", { index }));
+    const removeButton = h("button", { type: "button" }, "-");
+    removeButton.addEventListener("click", () => broker.publish("remove_from_playlist", { index }));
+    const downButton = h("button", { type: "button" }, "↓");
+    downButton.addEventListener("click", () => broker.publish("move_down_in_playlist", { index }));
+
+    const column = h("div", { className: "column" }, upButton, removeButton, downButton);
+    const row = h("div", { className: "row" }, playButton, column);
+
+    return h("li", {}, row);
 }
 
 export function buildSelector(state: State, broker: EventBroker<SiteEvent>, doc: Document = document): void {
@@ -180,9 +238,7 @@ export function buildSelector(state: State, broker: EventBroker<SiteEvent>, doc:
         ),
     );
 
-    search.addEventListener("input", () => {
-        broker.publish("search_changed", { text: search.value });
-    });
+    search.addEventListener("input", () => broker.publish("search_changed", { text: search.value }));
 }
 
 export function buildMusicVideos(state: State, broker: EventBroker<SiteEvent>, doc: Document = document): void {
@@ -200,22 +256,38 @@ export function buildPlaylist(state: State, play: (id: Id) => void, broker: Even
     const playlistContainer = getSingleElement<HTMLUListElement>(".playlist-container");
     const player = getSingleElement<HTMLDivElement>("#player");
     const playlistView = getSingleElement<HTMLUListElement>(".player .playlist");
-
-    // add playlists
-    playlistContainer.append(...playlistIds.map((x) => createPlaylistCard(x, { broker })));
+    const comment = getSingleElement<HTMLDivElement>(".player .comment");
 
     // 現在の状態（videoState）が指す曲を再生する。停止中なら何もしない
     const playCurrent = () => {
         const video = state.videoState;
-        if (video.type === "single") {
+        if (video.kind === "single") {
             play(video.id);
-        } else if (video.type === "playlist") {
+            comment.textContent = findSong(video.id).comment ?? "";
+        } else if (video.kind === "playlist") {
             const id = playlists[video.id].songs[video.index];
             if (id !== undefined) {
                 play(id);
+                comment.textContent = findSong(id).comment ?? "";
+            }
+        } else if (video.kind === "userplaylist") {
+            const id = state.userPlaylist[video.index];
+            if (id !== undefined) {
+                play(id);
+                comment.textContent = findSong(id).comment ?? "";
             }
         }
     };
+
+    broker.subscribe("update_playlist", () => {
+        // add playlists
+        playlistContainer.textContent = "";
+        playlistContainer.append(...playlistIds.map((x) => createPlaylistCard(x, { broker })));
+        const playlistCard = createUserPlaylistCard(state.userPlaylist, { broker });
+        if (playlistCard !== null) {
+            playlistContainer.append(playlistCard);
+        }
+    });
 
     broker.subscribe("play_playlist", (packet) => {
         const playlist = playlists[packet.playlistId];
@@ -229,12 +301,43 @@ export function buildPlaylist(state: State, play: (id: Id) => void, broker: Even
         playCurrent();
     });
 
+    broker.subscribe("play_userplaylist", () => {
+        const playlist = state.userPlaylist;
+
+        playlistView.textContent = "";
+        playlistView.append(...playlist.map((x, i) => createUserPlaylistItem(i, x, broker)));
+
+        player.showPopover();
+        playCurrent();
+    });
+
+    broker.subscribe("remove_from_playlist", () => {
+        const playlist = state.userPlaylist;
+        playlistView.textContent = "";
+        if (playlist.length === 0) {
+            broker.publish("update_playlist", null);
+            broker.publish("close_player", null);
+        } else {
+            playlistView.append(...playlist.map((x, i) => createUserPlaylistItem(i, x, broker)));
+        }
+    });
+    broker.subscribe("move_up_in_playlist", () => {
+        const playlist = state.userPlaylist;
+        playlistView.textContent = "";
+        playlistView.append(...playlist.map((x, i) => createUserPlaylistItem(i, x, broker)));
+    });
+    broker.subscribe("move_down_in_playlist", () => {
+        const playlist = state.userPlaylist;
+        playlistView.textContent = "";
+        playlistView.append(...playlist.map((x, i) => createUserPlaylistItem(i, x, broker)));
+    });
+
     broker.subscribe("play_index", () => {
         playCurrent();
     });
 
     broker.subscribe("play_ended", () => {
-        if (state.videoState.type === "stop") {
+        if (state.videoState.kind === "stop") {
             player.hidePopover();
         } else {
             playCurrent();
@@ -250,6 +353,7 @@ export type BuildPlayerResult = {
 export function buildPlayer(state: State, broker: EventBroker<SiteEvent>): BuildPlayerResult {
     const player = getSingleElement<HTMLDivElement>("#player");
     const playlistView = getSingleElement<HTMLUListElement>(".player .playlist");
+    const comment = getSingleElement<HTMLDivElement>(".player .comment");
     const ytPlayer = loadYouTubePlayer("yt-iframe", broker);
     const play = async (id: Id) => (await ytPlayer).loadVideoById(id);
 
@@ -264,15 +368,23 @@ export function buildPlayer(state: State, broker: EventBroker<SiteEvent>): Build
         }
     });
 
+    broker.subscribe("close_player", async () => {
+        (await ytPlayer).stopVideo();
+        player.hidePopover();
+        broker.publish("player_closed", null);
+    });
+
     broker.subscribe("play_single", (packet) => {
         playlistView.textContent = "";
         const song = findSong(packet.id);
 
         // クリックすると、この曲を最初から再生し直す
-        const singleButton = h("button", { type: "button" }, h("div", {}, song.name), h("div", {}, song.artist));
+        const singleButton = h("button", { type: "button", className: "song-name" }, h("div", {}, song.name), h("div", {}, song.artist));
         singleButton.addEventListener("click", () => play(packet.id));
 
         playlistView.appendChild(h("li", {}, singleButton));
+
+        comment.textContent = song.comment ?? null;
 
         player.showPopover();
         play(packet.id);

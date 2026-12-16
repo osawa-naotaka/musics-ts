@@ -26,6 +26,9 @@ buildPlaylist(state, play, broker);
 // render music videos
 broker.publish("update_songs", null);
 
+// render playlists
+broker.publish("update_playlist", null);
+
 // play playlist if specified
 if (playlistId !== null) {
     broker.publish("play_playlist", { playlistId });

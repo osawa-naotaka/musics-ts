@@ -72,13 +72,13 @@ export function parseSearchParam(query: string): { filter: Filter; playlistId: P
 export function h<K extends keyof HTMLElementTagNameMap>(
     tag: K,
     props?: Partial<HTMLElementTagNameMap[K]>,
-    ...children: (Node | string)[]
+    ...children: (Node | string | null)[]
 ): HTMLElementTagNameMap[K] {
     const e = document.createElement<K>(tag);
     if (props !== undefined) {
         Object.assign(e, props);
     }
-    e.append(...children);
+    e.append(...children.filter((x) => x !== null));
 
     return e;
 }

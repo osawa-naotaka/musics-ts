@@ -8,12 +8,19 @@ export type SiteEvent = {
     search_changed: { text: string };
     add_favorite: { id: Id };
     remove_favorite: { id: Id };
+    add_to_playlist: { id: Id };
+    remove_from_playlist: { index: number };
+    move_up_in_playlist: { index: number };
+    move_down_in_playlist: { index: number };
     play_single: { id: Id };
     play_playlist: { playlistId: PlaylistId };
+    play_userplaylist: null;
     play_ended: null;
     play_index: { index: number };
+    close_player: null;
     player_closed: null;
     update_songs: null;
+    update_playlist: null;
 };
 
 export const selectorName = {
