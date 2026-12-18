@@ -10,11 +10,7 @@ export type PlaySource =
     | { kind: "user" }
     | { kind: "import" };
 
-export type PlayerState =
-    | { kind: "stop" }
-    | { kind: "play"; source: PlaySource; index: number }
-    | { kind: "pause"; source: PlaySource; index: number }
-    | { kind: "resume"; source: PlaySource; index: number };
+export type PlayerState = { kind: "stop" } | { kind: "play"; source: PlaySource; index: number };
 
 export type State = {
     favorite: Set<Id>;
@@ -250,52 +246,16 @@ export function buildState(state: State, actSub: SubscribeEvent<Action>, chgPub:
             chgPub("copied_to_clipboard", { param });
         }
     });
-    actSub("push_play", () => {
-        if (state.playerState.kind === "pause") {
-            state.playerState = { kind: "resume", source: state.playerState.source, index: state.playerState.index };
-            chgPub("player_changed", null);
-        }
-    });
-    actSub("push_stop", () => {
-        if (state.playerState.kind === "play" || state.playerState.kind === "resume") {
-            state.playerState = { kind: "pause", source: state.playerState.source, index: state.playerState.index };
-            chgPub("player_changed", null);
-        }
-    });
     actSub("push_next", () => {
-        switch (state.playerState.kind) {
-            case "play":
-            case "pause":
-            case "resume":
-                if (getPlayingSongs(state).songs.length > state.playerState.index + 1) {
-                    state.playerState = {
-                        kind: "play",
-                        source: state.playerState.source,
-                        index: state.playerState.index + 1,
-                    };
-                    chgPub("player_changed", null);
-                }
-                break;
-            case "stop":
-                break;
+        if (state.playerState.kind === "play" && getPlayingSongs(state).songs.length > state.playerState.index + 1) {
+            state.playerState.index++;
+            chgPub("player_changed", null);
         }
     });
     actSub("push_prev", () => {
-        switch (state.playerState.kind) {
-            case "play":
-            case "pause":
-            case "resume":
-                if (state.playerState.index > 0) {
-                    state.playerState = {
-                        kind: "play",
-                        source: state.playerState.source,
-                        index: state.playerState.index - 1,
-                    };
-                    chgPub("player_changed", null);
-                }
-                break;
-            case "stop":
-                break;
+        if (state.playerState.kind === "play" && state.playerState.index > 0) {
+            state.playerState.index--;
+            chgPub("player_changed", null);
         }
     });
 }

@@ -20,8 +20,6 @@ export type Action = {
     close_player: null;
     copy_link: null;
     play_imported_playlist: { importedPlaylist: Id[] };
-    push_play: null;
-    push_stop: null;
     push_next: null;
     push_prev: null;
 };

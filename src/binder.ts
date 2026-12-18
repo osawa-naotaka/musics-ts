@@ -93,7 +93,7 @@ function bindPlayerPlaylist(state: State, actPub: PublishEvent<Action>, chgSub: 
             if (state.playerState.kind === "play" && state.playerState.source.kind === "user") {
                 playlistView.append(...songs.map((id, index) => UserPlaylistItem({ index, id, actPub })));
             } else {
-                playlistView.append(...songs.map((id, index) => PlaylistItem({ index, id, actPub })));
+                playlistView.append(...songs.map((id, index) => PlaylistItem({ index, id, favorite: state.favorite, actPub })));
             }
         }
     };
@@ -117,7 +117,7 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
     const player = getSingleElement<HTMLDivElement>(".player");
     const copyLink = getSingleElement<HTMLButtonElement>(".player .sidebar .copy-link");
     const playButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .play");
-    const stopButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .stop");
+    const pauseButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .pause");
     const nextButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .next");
     const prevButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .prev");
 
@@ -144,8 +144,8 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
         actPub("copy_link", null);
     });
 
-    playButton.addEventListener("click", () => actPub("push_play", null));
-    stopButton.addEventListener("click", () => actPub("push_stop", null));
+    playButton.addEventListener("click", () => resume());
+    pauseButton.addEventListener("click", () => pause());
     nextButton.addEventListener("click", () => actPub("push_next", null));
     prevButton.addEventListener("click", () => actPub("push_prev", null));
 
@@ -163,12 +163,6 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
                         play(songs[index]);
                     }
                 }
-                break;
-            case "pause":
-                pause();
-                break;
-            case "resume":
-                resume();
                 break;
         }
     });
