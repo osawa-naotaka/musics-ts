@@ -1,5 +1,5 @@
-import type { EventBroker } from "./event";
-import type { SiteEvent } from "./types";
+import type { PublishEvent } from "./event";
+import type { Action } from "./types";
 
 declare global {
     interface Window {
@@ -7,7 +7,7 @@ declare global {
     }
 }
 
-export function loadYouTubePlayer(elementId: string, broker: EventBroker<SiteEvent>): Promise<YT.Player> {
+export function loadYouTubePlayer(elementId: string, actPub: PublishEvent<Action>): Promise<YT.Player> {
     return new Promise((resolve) => {
         // YouTube IFrame Player APIは、読み込みが終わると window.onYouTubeIframeAPIReady を呼び出す
         window.onYouTubeIframeAPIReady = () => {
@@ -16,14 +16,14 @@ export function loadYouTubePlayer(elementId: string, broker: EventBroker<SiteEve
                     onReady: () => resolve(player),
                     onStateChange: (e) => {
                         if (e.data === YT.PlayerState.ENDED) {
-                            broker.publish("play_ended", null);
+                            actPub("play_next", null);
                         }
                     },
                 },
             });
         };
-        // const script = document.createElement("script");
-        // script.src = "https://www.youtube.com/iframe_api";
-        // document.head.append(script);
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.append(script);
     });
 }

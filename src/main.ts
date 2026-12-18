@@ -1,35 +1,31 @@
-import { buildMusicVideos, buildPlayer, buildPlaylist, buildSelector } from "./builder";
+import { bindMusicVideos, bindPlayer, bindPlaylists, bindSelector, bindUrl } from "./binder";
 import { createEventBroker } from "./event";
 import { parseSearchParam } from "./lib";
 import { buildState, loadState } from "./state";
-import type { SiteEvent } from "./types";
+import type { Action, Change } from "./types";
 
 // create event broker
-const broker = createEventBroker<SiteEvent>();
+const { publish: actPub, subscribe: actSub } = createEventBroker<Action>();
+const { publish: chgPub, subscribe: chgSub } = createEventBroker<Change>();
 
 // load state (favorite)
 const state = loadState();
 
-// 状態を更新する購読は、描画する購読（build*）より先に登録する
-buildState(state, broker);
+const { filter, playlistId, importedPlaylist } = parseSearchParam(document.location.search);
+state.selector.filter = filter;
 
-// parse parameters from URL
-const { filter, playlistId } = parseSearchParam(document.location.search);
-broker.publish("selector_changed", { type: "filter", id: filter });
+buildState(state, actSub, chgPub);
 
-// build elements with event pub/sub
-const { play } = buildPlayer(state, broker);
-buildSelector(state, broker);
-buildMusicVideos(state, broker);
-buildPlaylist(state, play, broker);
+bindUrl(state, chgSub);
+bindSelector(state, actPub);
+bindMusicVideos(state, actPub, chgSub);
+bindPlaylists(state, actPub, chgSub);
+bindPlayer(state, actPub, chgSub);
 
-// render music videos
-broker.publish("update_songs", null);
-
-// render playlists
-broker.publish("update_playlist", null);
-
-// play playlist if specified
-if (playlistId !== null) {
-    broker.publish("play_playlist", { playlistId });
+chgPub("selector_changed", null);
+chgPub("user_playlist_changed", null);
+if (playlistId !== undefined) {
+    actPub("play_playlist", { playlistId });
+} else if (importedPlaylist !== undefined) {
+    actPub("play_imported_playlist", { importedPlaylist });
 }

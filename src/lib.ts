@@ -40,33 +40,44 @@ export function isPlaylist(name: string | null): name is PlaylistId {
 }
 
 export type SearchParams = {
-    filter: Filter | null;
-    playlistId: PlaylistId | null;
+    filter?: Filter;
+    playlistId?: PlaylistId;
+    userPlaylist?: Id[];
 };
 
-// "?filter=rock&playlist=sayuri" のようなクエリ文字列を作る。パラメータがなければ "" を返す。
 export function buildSearchParam(p: SearchParams): string {
     const params = new URLSearchParams();
     // "recommended" は既定値なので省略する。
     // "favorite" はブラウザごとの情報で、URLを他の人と共有しても意味がないので含めない。
-    if (p.filter !== null && p.filter !== "recommended" && p.filter !== "favorite") {
+    if (p.filter !== undefined && p.filter !== "recommended" && p.filter !== "favorite") {
         params.set("filter", p.filter);
     }
-    if (p.playlistId !== null) {
+    if (p.playlistId !== undefined) {
         params.set("playlist", p.playlistId);
+    }
+    if (p.userPlaylist !== undefined) {
+        params.set("userplaylist", p.userPlaylist.join("."));
     }
     const query = params.toString();
     return query === "" ? "" : `?${query}`;
 }
 
-export function parseSearchParam(query: string): { filter: Filter; playlistId: PlaylistId | null } {
+export type ParseSearchParamResult = {
+    filter: Filter;
+    playlistId: PlaylistId | undefined;
+    importedPlaylist: Id[] | undefined;
+};
+
+export function parseSearchParam(query: string): ParseSearchParamResult {
     const params = new URLSearchParams(query);
     const raw_filter = params.get("filter");
     const filter = isFilter(raw_filter) ? raw_filter : "recommended";
     const raw_playlist_id = params.get("playlist");
-    const playlistId = isPlaylist(raw_playlist_id) ? raw_playlist_id : null;
+    const playlistId = isPlaylist(raw_playlist_id) ? raw_playlist_id : undefined;
+    const raw_imported_playlist = (params.get("userplaylist") ?? "").split(".");
+    const importedPlaylist = raw_imported_playlist.filter((x) => isId(x));
 
-    return { filter, playlistId };
+    return { filter, playlistId, importedPlaylist };
 }
 
 export function h<K extends keyof HTMLElementTagNameMap>(

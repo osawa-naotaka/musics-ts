@@ -1,3 +1,5 @@
+@charset "UTF-8";
+
 /* 初期化 */
 * {
     margin: 0;
@@ -120,7 +122,7 @@ section > header > h2::first-letter {
     }
 }
 
-.site-name-1, .site-name-2 {
+.hero :is(.site-name-1, .site-name-2) {
     font-size: clamp(3rem, 15vw, 7rem);
     font-weight: bold;
     color: var(--accent-color);
@@ -129,18 +131,18 @@ section > header > h2::first-letter {
     left: 2rem;
     z-index: -1;
 }
-.site-name-1 {
+.hero .site-name-1 {
     bottom: calc(2rem + 1em);
 }
-.site-name-2 {
+.hero .site-name-2 {
     bottom: 2rem;
 }
-.site-name-1 {
+.hero .site-name-1 {
     animation: sitename forwards 1s 0.5s ease-in;
     transform: translateY(32px);
     opacity: 0;
 }
-.site-name-2 {
+.hero .site-name-2 {
     animation: sitename forwards 1s 1.5s ease-in;
     transform: translateY(32px);
     opacity: 0;
@@ -153,14 +155,12 @@ section > header > h2::first-letter {
 }
 /* 動きを減らす設定にしている利用者には、アニメーションを止める */
 @media (prefers-reduced-motion: reduce) {
-    .hero > img,
-    .site-name-1,
-    .site-name-2 {
+    .hero :is(img, .site-name-1, .site-name-2)
+    {
         animation: none;
     }
-    .hero > img:first-of-type,
-    .site-name-1,
-    .site-name-2 {
+    .hero :is(img:first-of-type, .site-name-1,.site-name-2)
+    {
         opacity: 1;
         transform: none;
     }
@@ -204,19 +204,23 @@ section > header > h2::first-letter {
 .page-header nav li:has(a:focus-visible) {
     border-bottom: 2px solid var(--main-color-dim);
 }
+.page-header nav a:focus-visible {
+    outline: none;
+}
 .page-header nav li::first-letter {
     color: var(--accent-color);
 }
 
 /* music videos */
 /* card container */
-.card-container, .playlist-container {
+.music-video-container, .playlist-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-column-width)), 1fr));
     gap: 3rem 1rem;
 }
 
 /* card */
+/* biome-ignore lint/style/noDescendingSpecificity: ".card img" and ".hero img" selects different element  */
 .card img {
     border-radius: 8px;
     box-shadow: 0 0 10px var(--shadow-color);
@@ -229,16 +233,16 @@ section > header > h2::first-letter {
 }
 
 /* サムネイルのボタン */
-.card figure > .thumbnail {
+.card .thumbnail {
     display: block;
     width: 100%;
     background: none;
     cursor: pointer;
 }
 /* キーボードで選んでいるサムネイルに、外枠を付ける */
-.card figure > .thumbnail:focus-visible {
-    outline: 3px solid var(--accent-color);
-    outline-offset: 4px;
+.card .thumbnail:focus-visible {
+    outline: 4px solid var(--accent-color);
+    outline-offset: 6px;
     border-radius: 8px;
 }
 
@@ -279,18 +283,26 @@ section > header > h2::first-letter {
     line-clamp: 2;
 }
 
+/* search input */
+.selector .sort .search .search-input {
+    display: block;
+    padding: 0.2rem 1rem;
+    border-radius: 4px;
+}
+
 /* selector */
 .selector {
     position: sticky;
     top: var(--header-height);
     background-color: var(--background-color-header);
 }
-.sort {
+.selector .sort {
     display: flex;
     flex-wrap: wrap;
     column-gap: 3rem;
 }
-.music-filters, .kind, .dir, .search {
+.selector .filter,
+.selector .sort > :is(.kind, .dir, .search) {
     display: flex;
     column-gap: 1rem;
     row-gap: 0.5rem;
@@ -299,17 +311,7 @@ section > header > h2::first-letter {
 
     padding-block: 1rem;
 }
-/* 画面からは隠し、読み上げソフトやキーボードからは使えるようにする */
-:is(.music-filters, .kind, .dir, .search, .favorite) > legend,
-:is(.music-filters, .kind, .dir, .favorite) > label > input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-:is(.music-filters, .kind, .dir) > label {
+.selector :is(.filter, .sort :is(.kind, .dir)) label {
     font-weight: bold;
     border: 1px solid var(--main-color);
     border-radius: 4px;
@@ -321,23 +323,20 @@ section > header > h2::first-letter {
 
     transition: color 0.3s, background-color 0.3s, border-color 0.3s;
 }
-:is(.music-filters, .kind, .dir) > label:has(input:checked) {
+.selector :is(.filter, .sort :is(.kind, .dir)) label:has(input:checked) {
     background-color: var(--accent-color);
     color: var(--background-color);
     border: 1px solid var(--accent-color);
 }
 /* キーボードで選んでいるボタンに、外枠を付ける */
-:is(.music-filters, .kind, .dir, .favorite) > label:has(input:focus-visible) {
+.selector :is(.filter, .sort :is(.kind, .dir)) label:has(input:focus-visible),
+.card .favorite label:has(input:focus-visible),
+.card .add-playlist:focus-visible
+{
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
 }
 
-/* search input */
-.search > input {
-    display: block;
-    padding: 0.2rem 1rem;
-    border-radius: 4px;
-}
 
 /* 動画プレイヤー */
 .player {
@@ -360,13 +359,17 @@ section > header > h2::first-letter {
         display: block;
     }
 }
-.player > #yt-iframe {
+.player > .video-area {
     margin: auto;
     padding: 1rem;
     box-sizing: content-box;
     width: min(100% - 2rem, calc((100svh - 2rem) * 16 / 9));
     height: auto;
     aspect-ratio: 16 / 9;
+}
+.player > .video-area > #yt-iframe {
+    width: 100%;
+    height: 100%;
 }
 .player > .sidebar {
     padding: 1rem;
@@ -388,7 +391,9 @@ section > header > h2::first-letter {
     gap: 0.5rem;
     padding: 0.5rem;
 }
-.player > .sidebar > .playlist .column > button {
+.player > .sidebar > .playlist .column > button,
+.player > .video-area > .control-bar > button
+{
     padding: 0.5rem;
     background: none;
     text-align: right;
@@ -397,7 +402,9 @@ section > header > h2::first-letter {
     border-radius: 4px;
     border: 1px solid;
 }
-.player > .sidebar > .playlist .column > button:hover {
+.player > .sidebar > .playlist .column > button:hover,
+.player > .video-area > .control-bar > button:hover
+{
     color: var(--main-color);
     background-color: var(--background-color-header);
 }
@@ -416,27 +423,48 @@ section > header > h2::first-letter {
     gap: 1rem;
 }
 
-.player-close {
+.player > .sidebar > button {
     border: 1px solid var(--background-color);
     border-radius: 4px;
-    padding-inline: 0.5rem;
+    padding: 0.5rem;
     font-weight: bold;
     color: inherit;
     background: none;
     cursor: pointer;
     transition: color 0.3s, background-color 0.3s, border-color 0.3s;
 }
-.player-close:hover,
-.player-close:focus-visible {
+/* popover 表示直後の focus-visible はブラウザのヒューリスティックに任せている
+　  そのため、popover show時にスタイルが当たらないことがある
+*/
+.player > .sidebar :is(button:hover, button:focus-visible) {
     background-color: var(--accent-color);
     border-color: var(--accent-color);
 }
+.player > .sidebar > button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 /* プレイヤーを開いている間は、背景のクリックが下のサムネイルに届かないようにする */
 .player:popover-open {
     pointer-events: auto;
 }
 :root:has(.player:popover-open) {
     pointer-events: none;
+}
+
+/* visualy hidden */
+/* 画面からは隠し、読み上げソフトやキーボードからは使えるようにする */
+.selector :is(.filter, .sort :is(.kind, .dir)) :is(legend, input),
+.selector .sort .search legend,
+.card .favorite :is(legend, input)
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* about me */
