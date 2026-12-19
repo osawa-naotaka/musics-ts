@@ -1,15 +1,14 @@
 import type { PlaylistId } from "../data";
 import { playlists } from "../data";
-import type { PublishEvent } from "../event";
 import { findSong, h } from "../lib";
-import type { Action } from "../types";
+import type { Store } from "../Store";
 
 export type PlaylistCardOpt = {
     playlistId: PlaylistId;
-    actPub: PublishEvent<Action>;
+    store: Store;
 };
 
-export function PlaylistCard({ playlistId, actPub }: PlaylistCardOpt): HTMLLIElement {
+export function PlaylistCard({ playlistId, store }: PlaylistCardOpt): HTMLLIElement {
     const playlist = playlists[playlistId];
     const firstSong = findSong(playlist.songs[0]);
 
@@ -18,7 +17,7 @@ export function PlaylistCard({ playlistId, actPub }: PlaylistCardOpt): HTMLLIEle
         alt: `プレイリスト ${playlist.name}`,
     });
     const button = h("button", { type: "button", className: "thumbnail" }, img);
-    button.addEventListener("click", () => actPub("play_playlist", { playlistId }));
+    button.addEventListener("click", () => store.playPlaylist(playlistId));
 
     const figcaption = h("figcaption", {}, playlist.name);
     const li = h("li", { className: "card" }, h("figure", {}, button, figcaption));

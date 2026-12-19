@@ -1,18 +1,16 @@
 import type { Song } from "../data";
-import type { PublishEvent } from "../event";
-import type { State } from "../state";
-import type { Action } from "../types";
+import type { Store } from "../Store";
 import { locale } from "../types";
 import { MusicCard } from "./MusicCard";
 
 export type MusicCardListOpt = {
     songs: readonly Song[];
-    state: State;
-    actPub: PublishEvent<Action>;
+    store: Store;
 };
 
-export function MusicCardList({ songs, state, actPub }: MusicCardListOpt): HTMLLIElement[] {
-    const filter = state.selector.filter;
+export function MusicCardList({ songs, store }: MusicCardListOpt): HTMLLIElement[] {
+    const filter = store.state.selector.filter;
+    const state = store.state;
     const listed =
         filter === "all"
             ? songs
@@ -51,5 +49,5 @@ export function MusicCardList({ songs, state, actPub }: MusicCardListOpt): HTMLL
         searchStrs.every((x) => s.artist.toLowerCase().includes(x) || s.name.toLowerCase().includes(x)),
     );
 
-    return searched.map((song) => MusicCard({ song, favorite: state.favorite, actPub }));
+    return searched.map((song) => MusicCard({ song, favorite: state.favorite, store }));
 }

@@ -1,28 +1,27 @@
 import type { Id, Song } from "../data";
-import type { PublishEvent } from "../event";
 import { h } from "../lib";
-import type { Action } from "../types";
+import type { Store } from "../Store";
 
 export type MusicCardOpt = {
     song: Song;
-    favorite: Set<Id>;
-    actPub: PublishEvent<Action>;
+    favorite: ReadonlySet<Id>;
+    store: Store;
 };
 
-export function MusicCard({ song, favorite, actPub }: MusicCardOpt): HTMLLIElement {
+export function MusicCard({ song, favorite, store }: MusicCardOpt): HTMLLIElement {
     const img = h("img", {
         src: `https://img.youtube.com/vi/${song.id}/${song.thumbnail ?? "sddefault"}.jpg`,
         alt: `${song.name}の動画を再生`,
     });
     const thumbnail = h("button", { type: "button", className: "thumbnail" }, img);
-    thumbnail.addEventListener("click", () => actPub("play_song", { id: song.id }));
+    thumbnail.addEventListener("click", () => store.playSong(song.id));
 
     const checkbox = h("input", { type: "checkbox", checked: favorite.has(song.id) });
     checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
-            actPub("add_favorite", { id: song.id });
+            store.addFavorite(song.id);
         } else {
-            actPub("remove_favorite", { id: song.id });
+            store.removeFavorite(song.id);
         }
     });
     const fav = h(
@@ -34,7 +33,7 @@ export function MusicCard({ song, favorite, actPub }: MusicCardOpt): HTMLLIEleme
 
     const addPlaylist = h("button", { className: "add-playlist" }, "＋");
     addPlaylist.addEventListener("click", () => {
-        actPub("add_to_playlist", { id: song.id });
+        store.addToPlaylist(song.id);
     });
 
     const songName = h("span", { className: "song" }, song.name);

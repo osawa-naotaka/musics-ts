@@ -1,14 +1,13 @@
 import type { Id } from "../data";
-import type { PublishEvent } from "../event";
 import { findSong, h } from "../lib";
-import type { Action } from "../types";
+import type { Store } from "../Store";
 
 export type UserPlaylistCardOpt = {
-    playlist: Id[];
-    actPub: PublishEvent<Action>;
+    playlist: readonly Id[];
+    store: Store;
 };
 
-export function UserPlaylistCard({ playlist, actPub }: UserPlaylistCardOpt): HTMLLIElement | null {
+export function UserPlaylistCard({ playlist, store }: UserPlaylistCardOpt): HTMLLIElement | null {
     if (playlist.length === 0) {
         return null;
     }
@@ -20,7 +19,7 @@ export function UserPlaylistCard({ playlist, actPub }: UserPlaylistCardOpt): HTM
         alt: `ユーザープレイリスト`,
     });
     const button = h("button", { type: "button", className: "thumbnail" }, img);
-    button.addEventListener("click", () => actPub("play_user_playlist", null));
+    button.addEventListener("click", () => store.playUserPlaylist());
 
     const figcaption = h("figcaption", {}, "ユーザープレイリスト");
     const li = h("li", { className: "card" }, h("figure", {}, button, figcaption));

@@ -1,16 +1,12 @@
 import type { Id, PlaylistId } from "./data";
 import { playlists } from "./data";
-import type { PublishEvent, SubscribeEvent } from "./event";
-import { buildSearchParam, isId } from "./lib";
-import type { Action, Change, SelectorSet } from "./types";
+import { isId } from "./lib";
+import type { SelectorSet } from "./types";
 
 export type PlaySource =
-    | { kind: "single"; id: Id }
-    | { kind: "preset"; playlistId: PlaylistId }
-    | { kind: "user" }
-    | { kind: "import" };
+    { kind: "single"; id: Id } | { kind: "preset"; playlistId: PlaylistId } | { kind: "user" } | { kind: "import" };
 
-export type PlayerState = { kind: "stop" } | { kind: "play"; source: PlaySource; index: number };
+export type PlayerState = { kind: "stop" } | { kind: "play"; source: Readonly<PlaySource>; index: number };
 
 export type State = {
     favorite: Set<Id>;
@@ -19,6 +15,15 @@ export type State = {
     selector: SelectorSet;
     search: string;
     playerState: PlayerState;
+};
+
+export type ReadonlyState = {
+    readonly favorite: ReadonlySet<Id>;
+    readonly userPlaylist: readonly Id[];
+    readonly importedPlaylist: readonly Id[];
+    readonly selector: Readonly<SelectorSet>;
+    readonly search: string;
+    readonly playerState: Readonly<PlayerState>;
 };
 
 function isStringArray(v: unknown): v is string[] {
@@ -56,7 +61,7 @@ export function saveState(s: State) {
     window.localStorage.setItem("userPlaylist", JSON.stringify(Array.from(s.userPlaylist)));
 }
 
-export function getPlayingSongs(state: State): { songs: Id[]; index: number } {
+export function getPlayingSongs(state: ReadonlyState): { songs: readonly Id[]; index: number } {
     if (state.playerState.kind === "stop") return { songs: [], index: -1 };
 
     switch (state.playerState.source.kind) {
@@ -69,198 +74,4 @@ export function getPlayingSongs(state: State): { songs: Id[]; index: number } {
         case "import":
             return { songs: state.importedPlaylist, index: state.playerState.index };
     }
-}
-
-function setIndex(s: State, index: number): void {
-    if (s.playerState.kind === "play") {
-        s.playerState.index = index;
-    }
-}
-
-export function buildState(state: State, actSub: SubscribeEvent<Action>, chgPub: PublishEvent<Change>): void {
-    actSub("add_favorite", ({ id }) => {
-        state.favorite.add(id);
-        saveState(state);
-    });
-    actSub("add_to_playlist", ({ id }) => {
-        state.userPlaylist.push(id);
-        saveState(state);
-        chgPub("user_playlist_changed", null);
-    });
-    actSub("change_search", ({ text }) => {
-        state.search = text;
-        chgPub("search_changed", null);
-    });
-    actSub("change_selector", ({ type, id }) => {
-        switch (type) {
-            case "filter":
-                state.selector.filter = id;
-                break;
-            case "kind":
-                state.selector.kind = id;
-                break;
-            case "dir":
-                state.selector.dir = id;
-                break;
-        }
-        chgPub("selector_changed", null);
-    });
-    actSub("close_player", () => {
-        if (state.playerState.kind === "stop") return;
-        state.playerState = { kind: "stop" };
-        chgPub("player_changed", null);
-    });
-    actSub("move_song_down", ({ index }) => {
-        if (index === state.userPlaylist.length - 1) {
-            return;
-        }
-
-        const original = state.userPlaylist;
-        state.userPlaylist = [];
-        for (let i = 0; i < index; i++) {
-            state.userPlaylist.push(original[i]);
-        }
-        state.userPlaylist.push(original[index + 1]);
-        state.userPlaylist.push(original[index]);
-        for (let i = index + 2; i < original.length; i++) {
-            state.userPlaylist.push(original[i]);
-        }
-
-        const current = getUserPlaylistIndex(state);
-        if (index === current) {
-            setIndex(state, current + 1);
-        }
-        if (index + 1 === current) {
-            setIndex(state, current - 1);
-        }
-
-        saveState(state);
-        chgPub("user_playlist_changed", null);
-    });
-    actSub("move_song_up", ({ index }) => {
-        if (index === 0) {
-            return;
-        }
-
-        const original = state.userPlaylist;
-        state.userPlaylist = [];
-        for (let i = 0; i < index - 1; i++) {
-            state.userPlaylist.push(original[i]);
-        }
-        state.userPlaylist.push(original[index]);
-        state.userPlaylist.push(original[index - 1]);
-        for (let i = index + 1; i < original.length; i++) {
-            state.userPlaylist.push(original[i]);
-        }
-
-        const current = getUserPlaylistIndex(state);
-        if (index === current) {
-            setIndex(state, current - 1);
-        }
-        if (index - 1 === current) {
-            setIndex(state, current + 1);
-        }
-
-        saveState(state);
-        chgPub("user_playlist_changed", null);
-    });
-    actSub("play_index", ({ index }) => {
-        if (state.playerState.kind === "play") {
-            if (index < getPlayingSongs(state).songs.length) {
-                state.playerState.index = index;
-                chgPub("player_changed", null);
-            }
-        }
-    });
-    actSub("play_next", () => {
-        if (state.playerState.kind === "play") {
-            if (state.playerState.index + 1 < getPlayingSongs(state).songs.length) {
-                state.playerState.index++;
-                chgPub("player_changed", null);
-            } else {
-                state.playerState = { kind: "stop" };
-                chgPub("player_changed", null);
-            }
-        }
-    });
-    actSub("play_playlist", ({ playlistId }) => {
-        state.playerState = { kind: "play", source: { kind: "preset", playlistId }, index: 0 };
-        chgPub("player_changed", null);
-    });
-    actSub("play_song", ({ id }) => {
-        state.playerState = { kind: "play", source: { kind: "single", id }, index: 0 };
-        chgPub("player_changed", null);
-    });
-    actSub("play_user_playlist", () => {
-        state.playerState = { kind: "play", source: { kind: "user" }, index: 0 };
-        chgPub("player_changed", null);
-    });
-    actSub("remove_favorite", ({ id }) => {
-        state.favorite.delete(id);
-        saveState(state);
-    });
-    actSub("remove_from_playlist", ({ index }) => {
-        state.userPlaylist = state.userPlaylist.filter((_, i) => i !== index);
-
-        const current = getUserPlaylistIndex(state);
-        if (current !== undefined) {
-            if (index < current) {
-                setIndex(state, current - 1);
-            } else if (index === current && current >= state.userPlaylist.length) {
-                state.playerState = { kind: "stop" };
-            }
-        }
-
-        saveState(state);
-        chgPub("user_playlist_changed", null);
-        if (index === current) {
-            chgPub("player_changed", null);
-        }
-    });
-    actSub("play_imported_playlist", ({ importedPlaylist }) => {
-        state.importedPlaylist = importedPlaylist;
-        if (importedPlaylist.length > 0) {
-            state.playerState = { kind: "play", source: { kind: "import" }, index: 0 };
-            chgPub("player_changed", null);
-        }
-    });
-    actSub("copy_link", () => {
-        if (state.playerState.kind === "play") {
-            let param = "";
-            switch (state.playerState.source.kind) {
-                case "single":
-                    param = buildSearchParam({
-                        userPlaylist: [state.playerState.source.id],
-                    });
-                    break;
-                case "preset":
-                    param = buildSearchParam({ playlistId: state.playerState.source.playlistId });
-                    break;
-                case "user":
-                    param = buildSearchParam({ userPlaylist: state.userPlaylist });
-                    break;
-                case "import":
-                    param = buildSearchParam({ userPlaylist: state.importedPlaylist });
-                    break;
-            }
-            chgPub("copied_to_clipboard", { param });
-        }
-    });
-    actSub("push_next", () => {
-        if (state.playerState.kind === "play" && getPlayingSongs(state).songs.length > state.playerState.index + 1) {
-            state.playerState.index++;
-            chgPub("player_changed", null);
-        }
-    });
-    actSub("push_prev", () => {
-        if (state.playerState.kind === "play" && state.playerState.index > 0) {
-            state.playerState.index--;
-            chgPub("player_changed", null);
-        }
-    });
-}
-
-function getUserPlaylistIndex(state: State): number | undefined {
-    const st = state.playerState;
-    return st.kind === "play" && st.source.kind === "user" ? st.index : undefined;
 }

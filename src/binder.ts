@@ -6,15 +6,15 @@ import { UserPlaylistCard } from "./component/UserPlaylistCard";
 import { UserPlaylistItem } from "./component/UserPlaylistItem";
 import type { Id } from "./data";
 import { filterKeys, playlistIds, songs } from "./data";
-import type { PublishEvent, SubscribeEvent } from "./event";
 import { buildSearchParam, findSong, getSingleElement } from "./lib";
-import type { State } from "./state";
+import type { Store } from "./Store";
+import type { ReadonlyState } from "./state";
 import { getPlayingSongs } from "./state";
-import type { Action, Change } from "./types";
 import { dirKeys, kindKeys } from "./types";
 import { loadYouTubePlayer } from "./yt";
 
-export function bindSelector(state: State, actPub: PublishEvent<Action>, doc: Document = document): void {
+export function bindSelector(store: Store, doc: Document = document): void {
+    const state = store.state;
     const filter = getSingleElement<HTMLFieldSetElement>(".selector .filter", doc);
     const kind = getSingleElement<HTMLDivElement>(".selector .sort .kind", doc);
     const dir = getSingleElement<HTMLDivElement>(".selector .sort .dir", doc);
@@ -25,7 +25,7 @@ export function bindSelector(state: State, actPub: PublishEvent<Action>, doc: Do
             SelectorLabel({
                 selector: { type: "filter", id },
                 isChecked: state.selector.filter === id,
-                actPub,
+                store,
             }),
         ),
     );
@@ -35,7 +35,7 @@ export function bindSelector(state: State, actPub: PublishEvent<Action>, doc: Do
             SelectorLabel({
                 selector: { type: "kind", id },
                 isChecked: state.selector.kind === id,
-                actPub,
+                store,
             }),
         ),
     );
@@ -45,45 +45,43 @@ export function bindSelector(state: State, actPub: PublishEvent<Action>, doc: Do
             SelectorLabel({
                 selector: { type: "dir", id },
                 isChecked: state.selector.dir === id,
-                actPub,
+                store,
             }),
         ),
     );
 
-    search.addEventListener("input", () => actPub("change_search", { text: search.value }));
+    search.addEventListener("input", () => store.changeSearch(search.value));
 }
 
-export function bindMusicVideos(
-    state: State,
-    actPub: PublishEvent<Action>,
-    chgSub: SubscribeEvent<Change>,
-    doc: Document = document,
-): void {
+export function bindMusicVideos(store: Store, doc: Document = document): void {
     const cardContainer = getSingleElement<HTMLUListElement>(".music-video-container", doc);
 
     const draw = () => {
         cardContainer.textContent = "";
-        cardContainer.append(...MusicCardList({ songs, state, actPub }));
+        cardContainer.append(...MusicCardList({ songs, store }));
     };
-    chgSub("selector_changed", draw);
-    chgSub("search_changed", draw);
+    store.subscribe("selector_changed", draw);
+    store.subscribe("search_changed", draw);
+    draw();
 }
 
-export function bindPlaylists(state: State, actPub: PublishEvent<Action>, chgSub: SubscribeEvent<Change>): void {
+export function bindPlaylists(store: Store): void {
+    const state = store.state;
     const playlistContainer = getSingleElement<HTMLUListElement>(".playlist-container");
 
-    chgSub("user_playlist_changed", () => {
-        // add playlists
+    const draw = () => {
         playlistContainer.textContent = "";
-        playlistContainer.append(...playlistIds.map((playlistId) => PlaylistCard({ playlistId, actPub })));
-        const playlistCard = UserPlaylistCard({ playlist: state.userPlaylist, actPub });
+        playlistContainer.append(...playlistIds.map((playlistId) => PlaylistCard({ playlistId, store })));
+        const playlistCard = UserPlaylistCard({ playlist: state.userPlaylist, store });
         if (playlistCard !== null) {
             playlistContainer.append(playlistCard);
         }
-    });
+    };
+    store.subscribe("user_playlist_changed", draw);
+    draw();
 }
 
-function bindPlayerPlaylist(state: State, actPub: PublishEvent<Action>, chgSub: SubscribeEvent<Change>): void {
+function bindPlayerPlaylist(state: ReadonlyState, store: Store): void {
     const playlistView = getSingleElement<HTMLUListElement>(".player .playlist");
 
     const draw = () => {
@@ -91,21 +89,23 @@ function bindPlayerPlaylist(state: State, actPub: PublishEvent<Action>, chgSub: 
         if (songs.length > 0) {
             playlistView.textContent = "";
             if (state.playerState.kind === "play" && state.playerState.source.kind === "user") {
-                playlistView.append(...songs.map((id, index) => UserPlaylistItem({ index, id, actPub })));
+                playlistView.append(...songs.map((id, index) => UserPlaylistItem({ index, id, store })));
             } else {
-                playlistView.append(...songs.map((id, index) => PlaylistItem({ index, id, favorite: state.favorite, actPub })));
+                playlistView.append(
+                    ...songs.map((id, index) => PlaylistItem({ index, id, favorite: state.favorite, store })),
+                );
             }
         }
     };
 
-    chgSub("player_changed", draw);
-    chgSub("user_playlist_changed", draw);
+    store.subscribe("player_changed", draw);
+    store.subscribe("user_playlist_changed", draw);
 }
 
-function bindPlayerComment(state: State, chgSub: SubscribeEvent<Change>): void {
+function bindPlayerComment(state: ReadonlyState, store: Store): void {
     const comment = getSingleElement<HTMLDivElement>(".player .comment");
 
-    chgSub("player_changed", () => {
+    store.subscribe("player_changed", () => {
         const { songs, index } = getPlayingSongs(state);
         if (songs.length > 0) {
             comment.textContent = findSong(songs[index]).comment ?? "";
@@ -113,7 +113,8 @@ function bindPlayerComment(state: State, chgSub: SubscribeEvent<Change>): void {
     });
 }
 
-export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: SubscribeEvent<Change>): void {
+export function bindPlayer(store: Store): void {
+    const state = store.state;
     const player = getSingleElement<HTMLDivElement>(".player");
     const copyLink = getSingleElement<HTMLButtonElement>(".player .sidebar .copy-link");
     const playButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .play");
@@ -121,7 +122,7 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
     const nextButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .next");
     const prevButton = getSingleElement<HTMLButtonElement>(".player .video-area .control-bar .prev");
 
-    const ytPlayer = loadYouTubePlayer("yt-iframe", actPub);
+    const ytPlayer = loadYouTubePlayer("yt-iframe", () => store.onSongEnded());
     const play = async (id: Id) => {
         const p = await ytPlayer;
         p.loadVideoById(id);
@@ -130,26 +131,29 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
     const resume = async () => (await ytPlayer).playVideo();
     const stop = async () => (await ytPlayer).stopVideo();
 
-    bindPlayerPlaylist(state, actPub, chgSub);
-    bindPlayerComment(state, chgSub);
+    bindPlayerPlaylist(state, store);
+    bindPlayerComment(state, store);
 
     // stop iframe player
     player.addEventListener("toggle", (e) => {
         if (e.newState === "closed") {
-            actPub("close_player", null);
+            store.closePlayer();
         }
     });
 
     copyLink.addEventListener("click", () => {
-        actPub("copy_link", null);
+        const param = store.getShareParam();
+        if (param === undefined) return;
+        const p = `${document.location.origin}${document.location.pathname}${param}`;
+        navigator.clipboard.writeText(p);
     });
 
     playButton.addEventListener("click", () => resume());
     pauseButton.addEventListener("click", () => pause());
-    nextButton.addEventListener("click", () => actPub("push_next", null));
-    prevButton.addEventListener("click", () => actPub("push_prev", null));
+    nextButton.addEventListener("click", () => store.pushNext());
+    prevButton.addEventListener("click", () => store.pushPrev());
 
-    chgSub("player_changed", () => {
+    store.subscribe("player_changed", () => {
         switch (state.playerState.kind) {
             case "stop":
                 player.hidePopover();
@@ -168,7 +172,8 @@ export function bindPlayer(state: State, actPub: PublishEvent<Action>, chgSub: S
     });
 }
 
-export function bindUrl(state: State, chgSub: SubscribeEvent<Change>): void {
+export function bindUrl(store: Store): void {
+    const state = store.state;
     const draw = () => {
         const st = state.playerState;
         let param = buildSearchParam({ filter: state.selector.filter });
@@ -189,10 +194,7 @@ export function bindUrl(state: State, chgSub: SubscribeEvent<Change>): void {
         history.replaceState("", "", p);
     };
 
-    chgSub("selector_changed", draw);
-    chgSub("player_changed", draw);
-    chgSub("copied_to_clipboard", ({ param }) => {
-        const p = `${document.location.origin}${document.location.pathname}${param}`;
-        navigator.clipboard.writeText(p);
-    });
+    store.subscribe("selector_changed", draw);
+    store.subscribe("player_changed", draw);
+    draw();
 }

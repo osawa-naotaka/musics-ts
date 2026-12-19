@@ -42,7 +42,7 @@ export function isPlaylist(name: string | null): name is PlaylistId {
 export type SearchParams = {
     filter?: Filter;
     playlistId?: PlaylistId;
-    userPlaylist?: Id[];
+    userPlaylist?: readonly Id[];
 };
 
 export function buildSearchParam(p: SearchParams): string {

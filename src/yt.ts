@@ -1,13 +1,10 @@
-import type { PublishEvent } from "./event";
-import type { Action } from "./types";
-
 declare global {
     interface Window {
         onYouTubeIframeAPIReady?: () => void;
     }
 }
 
-export function loadYouTubePlayer(elementId: string, actPub: PublishEvent<Action>): Promise<YT.Player> {
+export function loadYouTubePlayer(elementId: string, onEnded: () => void): Promise<YT.Player> {
     return new Promise((resolve) => {
         // YouTube IFrame Player APIは、読み込みが終わると window.onYouTubeIframeAPIReady を呼び出す
         window.onYouTubeIframeAPIReady = () => {
@@ -16,7 +13,7 @@ export function loadYouTubePlayer(elementId: string, actPub: PublishEvent<Action
                     onReady: () => resolve(player),
                     onStateChange: (e) => {
                         if (e.data === YT.PlayerState.ENDED) {
-                            actPub("play_next", null);
+                            onEnded();
                         }
                     },
                 },

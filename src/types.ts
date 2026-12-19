@@ -1,36 +1,7 @@
-import { type Filter, genreMap, type Id, type PlaylistId } from "./data";
+import { type Filter, genreMap } from "./data";
 
 // 並び替えなど、ロケール依存の比較で使う言語
 export const locale = "ja";
-
-export type Action = {
-    change_selector: SelectorChange;
-    change_search: { text: string };
-    add_favorite: { id: Id };
-    remove_favorite: { id: Id };
-    add_to_playlist: { id: Id };
-    remove_from_playlist: { index: number };
-    move_song_up: { index: number };
-    move_song_down: { index: number };
-    play_song: { id: Id };
-    play_playlist: { playlistId: PlaylistId };
-    play_user_playlist: null;
-    play_index: { index: number };
-    play_next: null;
-    close_player: null;
-    copy_link: null;
-    play_imported_playlist: { importedPlaylist: Id[] };
-    push_next: null;
-    push_prev: null;
-};
-
-export type Change = {
-    selector_changed: null;
-    search_changed: null;
-    user_playlist_changed: null;
-    player_changed: null;
-    copied_to_clipboard: { param: string };
-};
 
 export const kindKeys = ["added", "name", "artist"] as const;
 export type Kind = (typeof kindKeys)[number];

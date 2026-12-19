@@ -1,15 +1,14 @@
 import type { Id } from "../data";
-import type { PublishEvent } from "../event";
 import { findSong, h } from "../lib";
-import type { Action } from "../types";
+import type { Store } from "../Store";
 
 export type UserPlaylistItemOpt = {
     index: number;
     id: Id;
-    actPub: PublishEvent<Action>;
+    store: Store;
 };
 
-export function UserPlaylistItem({ index, id, actPub }: UserPlaylistItemOpt): HTMLLIElement {
+export function UserPlaylistItem({ index, id, store }: UserPlaylistItemOpt): HTMLLIElement {
     const song = findSong(id);
 
     const playButton = h(
@@ -18,14 +17,14 @@ export function UserPlaylistItem({ index, id, actPub }: UserPlaylistItemOpt): HT
         h("div", {}, song.name),
         h("div", {}, song.artist),
     );
-    playButton.addEventListener("click", () => actPub("play_index", { index }));
+    playButton.addEventListener("click", () => store.playIndex(index));
 
     const upButton = h("button", { type: "button" }, "↑");
-    upButton.addEventListener("click", () => actPub("move_song_up", { index }));
+    upButton.addEventListener("click", () => store.moveSongUp(index));
     const removeButton = h("button", { type: "button" }, "-");
-    removeButton.addEventListener("click", () => actPub("remove_from_playlist", { index }));
+    removeButton.addEventListener("click", () => store.removeFromPlaylist(index));
     const downButton = h("button", { type: "button" }, "↓");
-    downButton.addEventListener("click", () => actPub("move_song_down", { index }));
+    downButton.addEventListener("click", () => store.moveSongDown(index));
 
     const column = h("div", { className: "column" }, upButton, removeButton, downButton);
     const row = h("div", { className: "row" }, playButton, column);
