@@ -1,18 +1,18 @@
-import type { Id } from "../data";
-import { findSong, h } from "../lib";
+import { h } from "../lib";
 import type { Store } from "../Store";
 
 export type UserPlaylistCardOpt = {
-    playlist: readonly Id[];
     store: Store;
 };
 
-export function UserPlaylistCard({ playlist, store }: UserPlaylistCardOpt): HTMLLIElement | null {
+export function UserPlaylistCard({ store }: UserPlaylistCardOpt): HTMLLIElement | null {
+    const playlist = store.state.userPlaylist;
+
     if (playlist.length === 0) {
         return null;
     }
 
-    const firstSong = findSong(playlist[0]);
+    const firstSong = store.findSong(playlist[0]);
 
     const img = h("img", {
         src: `https://img.youtube.com/vi/${playlist[0]}/${firstSong.thumbnail ?? "sddefault"}.jpg`,

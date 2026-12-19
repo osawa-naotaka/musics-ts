@@ -4,12 +4,10 @@ import { PlaylistItem } from "./component/PlaylistItem";
 import { SelectorLabel } from "./component/SelectorLable";
 import { UserPlaylistCard } from "./component/UserPlaylistCard";
 import { UserPlaylistItem } from "./component/UserPlaylistItem";
-import type { Id } from "./data";
-import { filterKeys, playlistIds, songs } from "./data";
-import { buildSearchParam, findSong, getSingleElement } from "./lib";
+import type { Id, Playlist, Song } from "./data";
+import { filterKeys } from "./data";
+import { buildSearchParam, getSingleElement } from "./lib";
 import type { Store } from "./Store";
-import type { ReadonlyState } from "./state";
-import { getPlayingSongs } from "./state";
 import { dirKeys, kindKeys } from "./types";
 import { loadYouTubePlayer } from "./yt";
 
@@ -53,7 +51,7 @@ export function bindSelector(store: Store, doc: Document = document): void {
     search.addEventListener("input", () => store.changeSearch(search.value));
 }
 
-export function bindMusicVideos(store: Store, doc: Document = document): void {
+export function bindMusicVideos(songs: readonly Song[], store: Store, doc: Document = document): void {
     const cardContainer = getSingleElement<HTMLUListElement>(".music-video-container", doc);
 
     const draw = () => {
@@ -65,14 +63,13 @@ export function bindMusicVideos(store: Store, doc: Document = document): void {
     draw();
 }
 
-export function bindPlaylists(store: Store): void {
-    const state = store.state;
+export function bindPlaylists(playlists: readonly Playlist[], store: Store): void {
     const playlistContainer = getSingleElement<HTMLUListElement>(".playlist-container");
 
     const draw = () => {
         playlistContainer.textContent = "";
-        playlistContainer.append(...playlistIds.map((playlistId) => PlaylistCard({ playlistId, store })));
-        const playlistCard = UserPlaylistCard({ playlist: state.userPlaylist, store });
+        playlistContainer.append(...playlists.map((x) => PlaylistCard({ playlistId: x.id, store })));
+        const playlistCard = UserPlaylistCard({ store });
         if (playlistCard !== null) {
             playlistContainer.append(playlistCard);
         }
@@ -81,20 +78,19 @@ export function bindPlaylists(store: Store): void {
     draw();
 }
 
-function bindPlayerPlaylist(state: ReadonlyState, store: Store): void {
+function bindPlayerPlaylist(store: Store): void {
+    const state = store.state;
     const playlistView = getSingleElement<HTMLUListElement>(".player .playlist");
 
     const draw = () => {
-        const { songs } = getPlayingSongs(state);
-        if (songs.length > 0) {
-            playlistView.textContent = "";
-            if (state.playerState.kind === "play" && state.playerState.source.kind === "user") {
-                playlistView.append(...songs.map((id, index) => UserPlaylistItem({ index, id, store })));
-            } else {
-                playlistView.append(
-                    ...songs.map((id, index) => PlaylistItem({ index, id, favorite: state.favorite, store })),
-                );
-            }
+        const playingSongs = store.playingSongs;
+        if (playingSongs === undefined) return;
+
+        playlistView.textContent = "";
+        if (state.playerState.kind === "play" && state.playerState.source.kind === "user") {
+            playlistView.append(...playingSongs.songs.map((id, index) => UserPlaylistItem({ index, id, store })));
+        } else {
+            playlistView.append(...playingSongs.songs.map((id, index) => PlaylistItem({ index, id, store })));
         }
     };
 
@@ -102,13 +98,14 @@ function bindPlayerPlaylist(state: ReadonlyState, store: Store): void {
     store.subscribe("user_playlist_changed", draw);
 }
 
-function bindPlayerComment(state: ReadonlyState, store: Store): void {
+function bindPlayerComment(store: Store): void {
     const comment = getSingleElement<HTMLDivElement>(".player .comment");
 
     store.subscribe("player_changed", () => {
-        const { songs, index } = getPlayingSongs(state);
-        if (songs.length > 0) {
-            comment.textContent = findSong(songs[index]).comment ?? "";
+        const playingSongs = store.playingSongs;
+        if (playingSongs === undefined) return;
+        if (playingSongs.songs.length > 0) {
+            comment.textContent = store.findSong(playingSongs.songs[playingSongs.index]).comment ?? "";
         }
     });
 }
@@ -131,8 +128,8 @@ export function bindPlayer(store: Store): void {
     const resume = async () => (await ytPlayer).playVideo();
     const stop = async () => (await ytPlayer).stopVideo();
 
-    bindPlayerPlaylist(state, store);
-    bindPlayerComment(state, store);
+    bindPlayerPlaylist(store);
+    bindPlayerComment(store);
 
     // stop iframe player
     player.addEventListener("toggle", (e) => {
@@ -150,8 +147,8 @@ export function bindPlayer(store: Store): void {
 
     playButton.addEventListener("click", () => resume());
     pauseButton.addEventListener("click", () => pause());
-    nextButton.addEventListener("click", () => store.pushNext());
-    prevButton.addEventListener("click", () => store.pushPrev());
+    nextButton.addEventListener("click", () => store.next());
+    prevButton.addEventListener("click", () => store.prev());
 
     store.subscribe("player_changed", () => {
         switch (state.playerState.kind) {
@@ -162,9 +159,11 @@ export function bindPlayer(store: Store): void {
             case "play":
                 player.showPopover();
                 {
-                    const { songs, index } = getPlayingSongs(state);
-                    if (songs.length > 0) {
-                        play(songs[index]);
+                    const playingSongs = store.playingSongs;
+                    if (playingSongs === undefined) break;
+
+                    if (playingSongs.songs.length > 0) {
+                        play(playingSongs.songs[playingSongs.index]);
                     }
                 }
                 break;

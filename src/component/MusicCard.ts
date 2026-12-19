@@ -1,14 +1,13 @@
-import type { Id, Song } from "../data";
+import type { Song } from "../data";
 import { h } from "../lib";
 import type { Store } from "../Store";
 
 export type MusicCardOpt = {
     song: Song;
-    favorite: ReadonlySet<Id>;
     store: Store;
 };
 
-export function MusicCard({ song, favorite, store }: MusicCardOpt): HTMLLIElement {
+export function MusicCard({ song, store }: MusicCardOpt): HTMLLIElement {
     const img = h("img", {
         src: `https://img.youtube.com/vi/${song.id}/${song.thumbnail ?? "sddefault"}.jpg`,
         alt: `${song.name}の動画を再生`,
@@ -16,7 +15,7 @@ export function MusicCard({ song, favorite, store }: MusicCardOpt): HTMLLIElemen
     const thumbnail = h("button", { type: "button", className: "thumbnail" }, img);
     thumbnail.addEventListener("click", () => store.playSong(song.id));
 
-    const checkbox = h("input", { type: "checkbox", checked: favorite.has(song.id) });
+    const checkbox = h("input", { type: "checkbox", checked: store.state.favorite.has(song.id) });
     checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
             store.addFavorite(song.id);

@@ -49,5 +49,5 @@ export function MusicCardList({ songs, store }: MusicCardListOpt): HTMLLIElement
         searchStrs.every((x) => s.artist.toLowerCase().includes(x) || s.name.toLowerCase().includes(x)),
     );
 
-    return searched.map((song) => MusicCard({ song, favorite: state.favorite, store }));
+    return searched.map((song) => MusicCard({ song, store }));
 }

@@ -1,16 +1,16 @@
 import type { Id } from "../data";
-import { findSong, h } from "../lib";
+import { h } from "../lib";
 import type { Store } from "../Store";
 
 export type PlaylistItemOpt = {
     index: number;
     id: Id;
-    favorite: ReadonlySet<Id>;
     store: Store;
 };
 
-export function PlaylistItem({ index, id, favorite, store }: PlaylistItemOpt): HTMLLIElement {
-    const song = findSong(id);
+export function PlaylistItem({ index, id, store }: PlaylistItemOpt): HTMLLIElement {
+    const song = store.findSong(id);
+    const favorite = store.state.favorite;
 
     const playButton = h(
         "button",

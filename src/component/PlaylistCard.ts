@@ -1,6 +1,5 @@
 import type { PlaylistId } from "../data";
-import { playlists } from "../data";
-import { findSong, h } from "../lib";
+import { h } from "../lib";
 import type { Store } from "../Store";
 
 export type PlaylistCardOpt = {
@@ -9,8 +8,8 @@ export type PlaylistCardOpt = {
 };
 
 export function PlaylistCard({ playlistId, store }: PlaylistCardOpt): HTMLLIElement {
-    const playlist = playlists[playlistId];
-    const firstSong = findSong(playlist.songs[0]);
+    const playlist = store.findPlaylist(playlistId);
+    const firstSong = store.findSong(playlist.songs[0]);
 
     const img = h("img", {
         src: `https://img.youtube.com/vi/${firstSong.id}/${firstSong.thumbnail ?? "sddefault"}.jpg`,

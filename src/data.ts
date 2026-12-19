@@ -828,6 +828,79 @@ const songList = [
         artist: "トゲナシトゲアリ",
         genres: ["rock"],
     },
+    {
+        id: "kBaxWv9LzbM",
+        name: "羽が生えた理由",
+        artist: "クズミミズク",
+        genres: ["rock"],
+    },
+    {
+        id: "oDHwwDAFjN4",
+        name: "泥中のフィロソフィー",
+        artist: "クズミミズク",
+        genres: ["rock"],
+    },
+    {
+        id: "eFNLm380Uzg",
+        name: "Cobra",
+        artist: "TOUNDRA",
+        genres: ["heavy-metal"],
+    },
+    {
+        id: "WEXD58lB3MI",
+        name: "The Strangers We Are",
+        artist: "THE HALO EFFECT",
+        genres: ["heavy-metal"],
+    },
+    {
+        id: "kr_gROZmTtA",
+        name: "Pareidolia",
+        artist: "HAKEN",
+        genres: ["heavy-metal", "prog-metal"],
+    },
+    {
+        id: "yYzVCJRJhow",
+        name: "Opaline",
+        artist: "KATATONIA",
+        genres: ["heavy-metal"],
+        comment: "Katatoniaはかなり好きで、この曲もお気に入り。冷たいゴシックメタルで、メロディが秀逸すぎる。",
+    },
+    {
+        id: "jUHrVfeIw44",
+        name: "Paragraph One",
+        artist: "Opeth",
+        genres: ["heavy-metal", "prog-metal"],
+        comment:
+            "近年のOpethの中でもこの曲が収録されているアルバムはすごく出来がよくてほくほくしてます。Deliveranceの頃を思い出すかな？",
+    },
+    {
+        id: "LTXrp2tAazo",
+        name: "Live at the Biscuit Factory",
+        artist: "Dvne",
+        genres: ["heavy-metal"],
+        comment:
+            "うますぎておしっこもらしちゃった。ライブでもアルバムの良さは失われていない。演奏はかなり繊細で、とにかくすごい（語彙）",
+    },
+    {
+        id: "xjmXEJXInag",
+        name: "Pleroma",
+        artist: "Dvne",
+        genres: ["heavy-metal"],
+        comment:
+            "Voidkindはアルバム通して名曲揃いで、これもとても良い。ほの暗さと絶望的なメロディ、ひやりとするギター、全てが揃っていて素晴らしい。",
+    },
+    {
+        id: "bQlboFvHGQ4",
+        name: "Stellar Tombs",
+        artist: "DRACONIAN",
+        genres: ["heavy-metal"],
+    },
+    {
+        id: "Wul2yeGo3Wk",
+        name: "Firelights",
+        artist: "SWALLOW THE SUN",
+        genres: ["heavy-metal"],
+    },
 ] as const satisfies SongBase[];
 
 // 登録されている曲のidだけを許す型（"kKOkybfh9bE" | "L72R8VFVNEY" | ...）
@@ -837,16 +910,15 @@ export type Song = SongBase & { id: Id };
 
 export const songs: readonly Song[] = songList;
 
-export const playlistIds = ["sayuri"] as const;
-export type PlaylistId = (typeof playlistIds)[number];
-
-export type Playlist = {
+export type PlaylistBase = {
+    id: string;
     name: string;
     songs: Id[];
 };
 
-export const playlists = {
-    sayuri: {
+export const playlistList = [
+    {
+        id: "sayuri",
         name: "さユり",
         songs: [
             "kKOkybfh9bE",
@@ -858,4 +930,8 @@ export const playlists = {
             "EzgE7CbTs3o",
         ],
     },
-} as const satisfies Record<PlaylistId, Playlist>;
+] as const satisfies PlaylistBase[];
+
+export type PlaylistId = (typeof playlistList)[number]["id"];
+export type Playlist = PlaylistBase & { id: PlaylistId };
+export const playlists: readonly Playlist[] = playlistList;

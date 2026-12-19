@@ -1,5 +1,5 @@
 import type { Id } from "../data";
-import { findSong, h } from "../lib";
+import { h } from "../lib";
 import type { Store } from "../Store";
 
 export type UserPlaylistItemOpt = {
@@ -9,7 +9,7 @@ export type UserPlaylistItemOpt = {
 };
 
 export function UserPlaylistItem({ index, id, store }: UserPlaylistItemOpt): HTMLLIElement {
-    const song = findSong(id);
+    const song = store.findSong(id);
 
     const playButton = h(
         "button",

@@ -1,14 +1,15 @@
 import { bindMusicVideos, bindPlayer, bindPlaylists, bindSelector, bindUrl } from "./binder";
-import { parseSearchParam } from "./lib";
+import { filterKeys, playlists, songs } from "./data";
 import { Store } from "./Store";
 
-const { filter, playlistId, importedPlaylist } = parseSearchParam(document.location.search);
-const store = new Store(filter);
+const store = new Store(songs, playlists, filterKeys);
+const { filter, playlistId, importedPlaylist } = store.parseSearchParam(document.location.search);
+store.filter = filter;
 
 bindUrl(store);
 bindSelector(store);
-bindMusicVideos(store);
-bindPlaylists(store);
+bindMusicVideos(songs, store);
+bindPlaylists(playlists, store);
 bindPlayer(store);
 
 if (playlistId !== undefined) {
