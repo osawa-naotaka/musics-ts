@@ -26,9 +26,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@v31
       - name: Install dependencies
-        run: nix develop --command pnpm install --frozen-lockfile
+        run: nix develop --command npm ci
       - name: Build
-        run: nix develop --command pnpm run build
+        run: nix develop --command npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
