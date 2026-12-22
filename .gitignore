@@ -2,3 +2,5 @@ node_modules
 .direnv
 dist
 .claude/agent-memory
+.env
+.env.*

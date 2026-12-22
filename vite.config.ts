@@ -2,5 +2,5 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/musics-ts/', // ← リポジトリ名に合わせて変更
+    base: './', // 相対パスにすることで、リポジトリ名に関係なく GitHub Pages で動作します
 })
